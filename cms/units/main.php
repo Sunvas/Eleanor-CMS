@@ -38,7 +38,7 @@ return new class extends Abstracts\AdminPanel implements Interfaces\UserArea {
 		CMS::$json ? JSON($output,$code,$cache) : HTML($output,$code,$cache);
 	}
 
-	/** Get file containing the main page contents
+	/** Get the path to the main page file
 	 * @param ?string $code L10N code
 	 * @return string */
 	function GetMainPageFile(?string$code=null):string

@@ -47,14 +47,8 @@
 		}
 	},
 	computed:{
-		/** Whether group modal has no unsaved fields */
-		saved(){
-			// When modal is not shown
-			if(this.group_title==="")
-				return true;
-
-			return this.changed.size<1;
-		},
+		/** Whether group modal has no unsaved fields. true when modal is not shown */
+		saved:th=>th.group_title==="" || th.changed.size<1,
 
 		/** Text on submit button in group modal */
 		submit_text(){

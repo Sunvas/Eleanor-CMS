@@ -4,7 +4,7 @@
 /** @var $l10n array Translation */
 
 return<<<VUE
-<dialog class="modal fade bg-transparent" ref="confirm" tabindex="-1" data-coreui-backdrop="static">
+<dialog class="modal fade bg-transparent" ref="confirm" data-coreui-backdrop="static">
 	<div class="modal-dialog">
 		<div class="modal-content">
 			<div class="modal-header">

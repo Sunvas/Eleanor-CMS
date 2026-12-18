@@ -94,19 +94,13 @@
 	},
 	computed:{
 		/** Whether form data is being loaded with watchers temporarily disabled */
-		loading(){
-			return this.watchers.size<1;
-		},
+		loading:th=>th.watchers.size<1,
 
 		/** Flag that form data is saved */
-		saved(){
-			return !this.saving && this.changed.size<1;
-		},
+		saved:th=>!th.saving && th.changed.size<1,
 
 		/** Text on submit button */
-		submit_text(){
-			return this.saved ? this.l10n.saved : this.l10n.save;
-		},
+		submit_text:th=>th.saved ? th.l10n.saved : th.l10n.save,
 	},
 	methods:{
 		/** Extracting title by language code */

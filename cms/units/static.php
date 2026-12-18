@@ -1,7 +1,7 @@
 <?php # Eleanor CMS © 2025 · https://eleanor-cms.com
 namespace CMS;
 
-return new class extends Abstracts\AdminPanel implements Interfaces\Cron, Interfaces\Sitemap {
+return new class extends Abstracts\AdminPanel implements Interfaces\Cron, Interfaces\Sitemap, Interfaces\IndexNow {
 	function __construct()
 	{
 		$this->name=\basename(__FILE__,'.php');
@@ -66,6 +66,12 @@ SQL;
 	}
 
 	function Sitemap(mixed&$data):\Generator
+	{
+		//ToDo!
+		yield from [];
+	}
+
+	function IndexNow(mixed&$data):\Generator
 	{
 		//ToDo!
 		yield from [];

@@ -86,7 +86,7 @@ if(isset($hreflang))
 
 	<script src="//cdn.jsdelivr.net/combine/npm/jquery@4/dist/jquery.slim.min.js,npm/vue@3/dist/vue.global.prod.min.js<?=$jsdelivr ?? ''?>" nonce="<?=$nonce?>" defer></script>
 	<script nonce="<?=$nonce?>">
-		const L=new Promise(F=>document.readyState==="loading"?addEventListener('DOMContentLoaded',F):F()),J=async r=>r.ok ? r.json() : Promise.reject(r);
+		const L=new Promise(F=>document.readyState==="loading"?addEventListener('DOMContentLoaded',F):queueMicrotask(F)),J=async r=>r.ok ? r.json() : Promise.reject(r);
 		L.then(()=>$(`nav a[href='${location.pathname+location.search}']`).addClass("active"));
 		<?=$inline,require __DIR__.'/includes/cron.php' /* Cron is being run here */?>
 	</script><?=$script,\join("\n",$head)?>
@@ -157,7 +157,7 @@ echo CMS::$T->BlockLight(title:'Light widget 1',content:'Light content 1')
 				<a href="<?=Uri::$base?>blog"><?=$l10n['demo-blog']?></a>
 				<a href="<?=$Menu(L10n::$code==='ru' ? 'демо-страница' : 'demo-static')?>"><?=$l10n['demo-static']?></a>
 				<a href="<?=Uri::$base?>demo-direct"><?=$l10n['demo-direct']?></a>
-				<a href="<?=Uri::$base?>demo-test"><?=$l10n['demo-text']?></a>
+				<a href="<?=Uri::$base?>demo-text"><?=$l10n['demo-text']?></a>
 				<a href="<?=Uri::$base?>demo-json"><?=$l10n['demo-json']?></a>
 			</nav>
 		</div></div></div>

@@ -85,7 +85,7 @@ HTML;
 							</div>
 						</form>
 					</div>
-					<dialog class="modal fade bg-transparent" ref="alert" data-coreui-backdrop="static" tabindex="-1">
+					<dialog class="modal fade bg-transparent" ref="alert" data-coreui-backdrop="static">
 						<div class="modal-dialog modal-dialog-centered">
 							<div class="modal-content">
 								<div class="modal-header">

@@ -56,7 +56,7 @@ $template=<<<HTML
 </div>
 
 $confirm
-<dialog class="modal fade bg-transparent" ref="group" tabindex="-1" data-coreui-backdrop="static">
+<dialog class="modal fade bg-transparent" ref="group" data-coreui-backdrop="static">
 	<div class="modal-dialog">
 		<form class="modal-content" @submit.prevent="Submit">
 			<div class="modal-header">

@@ -78,7 +78,7 @@ Link('//cdn.jsdelivr.net');
 	<link rel="stylesheet" href="//cdn.jsdelivr.net/npm/simplebar@latest/dist/simplebar.min.css">
 
 	<script src="//cdn.jsdelivr.net/combine/npm/jquery@4/dist/jquery.slim.min.js,npm/vue@3/dist/vue.global.prod.min.js,npm/swiped-events@1,npm/@coreui/coreui@5/dist/js/coreui.bundle.min.js<?=$jsdelivr ?? ''?>" nonce="<?=$nonce?>" crossorigin="anonymous" defer></script>
-	<script nonce="<?=Nonce()?>">const L=new Promise(F=>document.readyState==="loading"?addEventListener('DOMContentLoaded',F):F());</script>
+	<script nonce="<?=Nonce()?>">const L=new Promise(F=>document.readyState==="loading"?addEventListener('DOMContentLoaded',F):queueMicrotask(F));</script>
 	<script src="static/admin-panel/index.js" nonce="<?=$nonce?>" data-cron="<?=CMS::$T->cron ? 1 : ''?>" defer></script>
 	<?=join('',$scripts),join('',$head)?>
 	<style>

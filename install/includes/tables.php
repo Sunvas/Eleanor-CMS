@@ -56,7 +56,7 @@ CREATE TABLE `cron` (
 	`status` enum('OK','RUN','RERUN','OFF','FAIL') COLLATE utf8mb4_bin NOT NULL DEFAULT 'OK' COMMENT 'OK - ready or scheduled; RUN - currently running; OFF - disabled; FAIL - task failed, see the error field for details.',
 	`error` varchar(250) NOT NULL DEFAULT '' COMMENT 'Error message for FAIL status',
 	`run_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT 'For OK: next run date. For RUN: run start date.',
-	`triggers` set('user_created','user_signed_in','uri_created') NOT NULL DEFAULT '' COMMENT 'See cms/enums/events.php for details',
+	`triggers` set('user_created','user_signed_in','uri_created','uri_changed') NOT NULL DEFAULT '' COMMENT 'See cms/enums/events.php for details',
 	`data` json DEFAULT NULL COMMENT 'Persistent data between task executions',
 	PRIMARY KEY (`unit`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin COMMENT='Cron tasks';
@@ -66,7 +66,7 @@ $tables[]='DROP TABLE IF EXISTS `events`';
 $tables['events']=<<<'SQL'
 CREATE TABLE `events` (
 	`happened` timestamp(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
-	`event` enum('user_created','user_signed_in','uri_created') NOT NULL COMMENT 'See cms/enums/events.php for details',
+	`event` enum('user_created','user_signed_in','uri_created','uri_changed') NOT NULL COMMENT 'See cms/enums/events.php for details',
 	`data` json DEFAULT NULL,
 	PRIMARY KEY (`happened`,`event`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin COMMENT='Events for asynchronous operations';
@@ -223,7 +223,7 @@ CREATE TABLE `users_signin_log` (
 	`ip` varbinary(16) NOT NULL DEFAULT '',
 	`ua` varchar(140) NOT NULL DEFAULT '',
 	PRIMARY KEY (`user_id`,`date`),
-	ADD KEY `date` (`date`)
+	KEY `date` (`date`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
 SQL;
 

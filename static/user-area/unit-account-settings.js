@@ -27,22 +27,13 @@
 			saving:false
 		}),
 		computed:{
-			has_avatar(){
-				return this.avatar || this.settings.avatar;
-			},
-			avatar_button(){
-				return this.has_avatar ? this.l10n.change : this.l10n.upload;
-			},
-			submit_text(){
-				return this.saved ? this.l10n.saved : this.l10n.save;
-			},
+			has_avatar:th=>th.avatar || th.settings.avatar,
 
-			saved(){
-				if(this.blob)
-					return false;
+			avatar_button:th=>th.has_avatar ? th.l10n.change : th.l10n.upload,
 
-				return this.changed.size<1;
-			},
+			submit_text:th=>th.saved ? th.l10n.saved : th.l10n.save,
+
+			saved:th=>!th.blob && th.changed.size<1,
 		},
 
 		methods:{

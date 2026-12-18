@@ -22,6 +22,8 @@ function CLI():CLI
 	return new CLI('Eleanor CMS CLI installer','CYAN')->reset("\n\n");
 }
 
+\mb_internal_encoding(\Eleanor\CHARSET);
+
 # If no command line argument is specified, display help information about the CLI installer
 if(!isset($argv[1]) or $argv[1]==='help')
 {

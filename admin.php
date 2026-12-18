@@ -151,7 +151,7 @@ SQL ,[$_POST['username']]);
 		{
 			include CMS.'recovery-codes.php';
 
-			if(VerifyRecoveryCode($_POST['recovery_code'],$user['recovery_codes'],$id))
+			if(ConsumeRecoveryCode($_POST['recovery_code'],$user['recovery_codes'],$id))
 				$counter++;
 			else
 				SignInAttempt::WrongRecoveryCode->Log($id);

@@ -22,9 +22,7 @@ export default ({total,pp,sort,desc})=>({
 		total,
 	}),
 	computed:{
-		pages(){
-			return Math.ceil(this.total/this.pp);
-		},
+		pages:th=>Math.ceil(th.total/th.pp),
 	},
 	methods:{
 		/** For per-page selector links */

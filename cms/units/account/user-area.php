@@ -177,7 +177,7 @@ SQL ,[$_POST['username']]);
 			{
 				include CMS.'recovery-codes.php';
 
-				if(VerifyRecoveryCode($_POST['recovery_code'],$user['recovery_codes'],$id))
+				if(ConsumeRecoveryCode($_POST['recovery_code'],$user['recovery_codes'],$id))
 					$counter++;
 				else
 					SignInAttempt::WrongRecoveryCode->Log($id);
@@ -478,7 +478,7 @@ SQL ,[CMS::$A->current]);
 		$way='password';
 	elseif($user['totp_secret']!==null and TOTP::Verify($user['totp_secret'],$_POST['verification'],(int)$user['totp_digits']))
 		$way='totp';
-	elseif($user['recovery_codes'] and VerifyRecoveryCode($_POST['verification'],$user['recovery_codes']))
+	elseif($user['recovery_codes'] and ConsumeRecoveryCode($_POST['verification'],$user['recovery_codes']))
 		$way='recovery-code';
 	else
 		return[
@@ -718,7 +718,7 @@ SQL ,[CMS::$A->current]);
 
 	include CMS.'recovery-codes.php';
 
-	if($user['recovery_codes'] and VerifyRecoveryCode($test,$user['recovery_codes']))
+	if($user['recovery_codes'] and ConsumeRecoveryCode($test,$user['recovery_codes']))
 		return 'recovery-code';
 
 	return[

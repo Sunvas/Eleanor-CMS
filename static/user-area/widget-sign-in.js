@@ -66,9 +66,7 @@
 			}
 		},
 		computed:{
-			required(){
-				return this.recovery ? this.recovery_set.size<2 : false;
-			}
+			required:th=>th.recovery && th.recovery_set.size<2,
 		},
 		methods:{
 			Actor(id){

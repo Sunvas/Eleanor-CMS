@@ -57,6 +57,7 @@ return[
 	'rc-codes'=>'Please keep these codes: they will be needed to restore access.<br><br>Each code (12 characters per line) is case-insensitive and can only be used once.',
 	'rc-check'=>'Check recovery code',
 	'check'=>'Check',
+	'check-info'=>'ℹ️ Checking a recovery code does not use it up',
 
 	'save'=>'Save',
 	'loading'=>'Loading&hellip;',

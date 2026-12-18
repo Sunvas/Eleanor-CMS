@@ -15,9 +15,7 @@
 		saved:true,
 	}),
 	computed:{
-		submit_text(){
-			return this.saved ? this.l10n.saved : this.l10n.save;
-		}
+		submit_text:th=>th.saved ? th.l10n.saved : th.l10n.save,
 	},
 	watch:{
 		async lang(lang,old){

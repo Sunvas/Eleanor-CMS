@@ -22,7 +22,7 @@ function RecoveryCode():string
  * @param ?int $id User ID. If null, the current user ID is used.
  * @return bool True if the code was valid and consumed successfully.
  * @throws \Throwable */
-function VerifyRecoveryCode(string$code,string$json_hashes,?int$id=null):bool
+function ConsumeRecoveryCode(string$code,string$json_hashes,?int$id=null):bool
 {
 	$hashes=\json_decode($json_hashes,true);
 	$code=\preg_replace('#[^\da-z]+#i','',$code)

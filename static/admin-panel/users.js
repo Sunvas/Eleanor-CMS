@@ -95,11 +95,8 @@
 			changed:new Set,
 		}),
 		computed:{
-			/** Whether user modal has no unsaved fields */
-			saved(){
-				// true when modal is not shown
-				return this.user_id===null || this.changed.size<1;
-			},
+			/** Whether user modal has no unsaved fields. true when modal is not shown */
+			saved:th=>th.user_id===null || th.changed.size<1,
 
 			/** Text on submit button in modals related to the user */
 			submit_text(){

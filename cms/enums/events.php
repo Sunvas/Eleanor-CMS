@@ -20,6 +20,10 @@ enum Events:string
 
 	/** A new public URI has become available. Trigger() data: string (unit name). */
 	case UriCreated='uri_created';
+
+	/** Public URIs have been created, updated, or deleted.
+	 * Trigger() data: non-empty-list<string> (unit name followed by optional URI paths). */
+	case UriChanged='uri_changed';
 }
 
 # Not required here because enum name matches filename

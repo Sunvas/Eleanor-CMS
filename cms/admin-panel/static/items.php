@@ -124,7 +124,7 @@ $template=<<<HTML
 <div v-else class="alert alert-info"><i class="fa-solid fa-info"></i> {$l10n['nothing-found']}</div>
 
 $confirm
-<dialog class="modal modal-lg fade bg-transparent" ref="creating" tabindex="-1" data-coreui-backdrop="static">
+<dialog class="modal modal-lg fade bg-transparent" ref="creating" data-coreui-backdrop="static">
 	<div class="modal-dialog">
 		<form class="modal-content" @submit.prevent="CreateSubmit">
 			<div class="modal-header">

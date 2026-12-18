@@ -1,7 +1,7 @@
 <?php # Eleanor CMS © 2025 · https://eleanor-cms.com
 namespace CMS;
 
-return new class extends Abstracts\AdminPanel implements Interfaces\UserArea, Interfaces\Sitemap {
+return new class extends Abstracts\AdminPanel implements Interfaces\UserArea, Interfaces\Sitemap, Interfaces\IndexNow {
 	readonly string
 		/** @var string $slug URL prefix of the unit */
 		$slug,
@@ -42,6 +42,12 @@ HTML )
 	}
 
 	function Sitemap(mixed&$data):\Generator
+	{
+		//ToDo!
+		yield from [];
+	}
+
+	function IndexNow(mixed&$data):\Generator
 	{
 		//ToDo!
 		yield from [];

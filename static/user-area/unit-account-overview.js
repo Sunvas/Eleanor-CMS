@@ -52,16 +52,12 @@
 			loading:false
 		}),
 		computed:{
-			recovery_grace_timer(){
-				return [Math.trunc(this.recovery_grace_remaining/60),this.recovery_grace_remaining%60]
-					.map(v=>v.toString().padStart(2,"0")).join(":");
-			},
-			verification_required(){
-				return this.recovery_grace_remaining<1;
-			},
-			groups(){
-				return this.me.groups.map(group=>`<span class="group-${group.id}">${group.title}</span>`).join(", ");
-			}
+			recovery_grace_timer:th=>[Math.trunc(th.recovery_grace_remaining/60),th.recovery_grace_remaining%60]
+					.map(v=>v.toString().padStart(2,"0")).join(":"),
+
+			verification_required:th=>th.recovery_grace_remaining<1,
+
+			groups:th=>th.me.groups.map(group=>`<span class="group-${group.id}">${group.title}</span>`).join(", "),
 		},
 		watch:{
 			password:"ValidatePasswords",

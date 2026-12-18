@@ -11,7 +11,7 @@ const
 	BASE = __DIR__.'/../../',
 	SUPPORTED_L10NS = ['ru','en'],
 	USERNAME_LENGTH = 25,
-	REQUIRED_PHP_VERSION = 8.5;
+	REQUIRED_PHP_VERSION = 8.6;
 
 require BASE.'cms/library/core.php';
 

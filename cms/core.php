@@ -1,11 +1,11 @@
 <?php # Eleanor CMS © 2025 · https://eleanor-cms.com
 namespace CMS;
 
-use Eleanor\{Basic,Assign,Library};
-use Eleanor\Classes\{E, Cache, MySQL, Template};
+use Eleanor\{Assign,Basic,CallSite,Library};
+use Eleanor\Classes\{Cache,E,MySQL,Template};
 use CMS\Interfaces\External;
 
-use function Eleanor\{Autoloader, BugFileLine};
+use function Eleanor\Autoloader;
 
 const
 	/** Absolute path to the CMS directory with trailing directory separator */
@@ -37,7 +37,7 @@ function Config(string$file,string$dir=CMS.'config/'):?array
 	$config2=\is_file($php) ? (array)require$php : [];
 
 	if($config===null and \json_last_error()!==\JSON_ERROR_NONE)
-		throw new E(\json_last_error_msg(),E::DATA,...BugFileLine(__NAMESPACE__.'\Config'),input:\compact('file','dir'));
+		throw new E(\json_last_error_msg(),E::DATA,...CallSite::Locate(),input:\compact('file','dir'));
 
 	return $config2+$config;
 }
@@ -168,6 +168,7 @@ class CMS extends Library
 
 	/** Lazily load and return a unit or class object by property name.
 	 * @throws E */
+	#[CallSite]
 	function __get(string$n):mixed
 	{
 		$unit=__DIR__."/units/$n.php";
@@ -205,6 +206,7 @@ CMS::$config=new class extends \ArrayObject
 	 * @param mixed $key Configuration name
 	 * @throws E
 	 * @return mixed */
+	#[CallSite]
 	function offsetGet(mixed$key):mixed
 	{
 		if($this->offsetExists($key))
@@ -218,7 +220,7 @@ CMS::$config=new class extends \ArrayObject
 			return $config;
 		}
 
-		throw new E("Unable to load config '$key'",E::PHP,...BugFileLine($this));
+		throw new E("Unable to load config '$key'",E::PHP,...CallSite::Locate());
 	}
 };
 
@@ -447,7 +449,7 @@ class Permissions extends Basic
 			return[];
 
 		if(!\is_array($this->rights[$n] ?? 0))
-			throw new E('Reading invalid right: '.$n,E::PHP,...BugFileLine($this));
+			throw new E('Reading invalid right: '.$n,E::PHP,...CallSite::Locate());
 
 		if(\array_is_list($this->rights[$n]))
 			return (bool)\array_intersect($this->rights[$n],$this->groups);
@@ -633,6 +635,7 @@ function JSON(?array$json,...$a):never
 	die(\json_encode($json,JSON));
 }
 
+\mb_internal_encoding(\Eleanor\CHARSET);
 \spl_autoload_register(fn(string$c)=>Autoloader($c,__DIR__,__NAMESPACE__));
 
 (function(){

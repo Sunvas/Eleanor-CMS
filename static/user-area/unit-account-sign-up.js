@@ -33,9 +33,7 @@
 			password2:"ValidatePasswords"
 		},
 		computed:{
-			saved(){
-				return !this.name && !this.display_name && !this.password && !this.password2;
-			}
+			saved:th=>!th.name && !th.display_name && !th.password && !th.password2,
 		},
 		methods:{
 			ValidatePasswords(){

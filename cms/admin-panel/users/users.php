@@ -141,7 +141,7 @@ $template=<<<HTML
 <div v-else class="alert alert-info"><i class="fa-solid fa-info"></i> {$l10n['nobody-found']}</div>
 
 $confirm
-<dialog class="modal fade bg-transparent" ref="user" tabindex="-1" data-coreui-backdrop="static">
+<dialog class="modal fade bg-transparent" ref="user" data-coreui-backdrop="static">
 	<div class="modal-dialog">
 		<form class="modal-content" @submit.prevent="Submit">
 			<div class="modal-header">
@@ -195,7 +195,7 @@ $confirm
 		</form>
 	</div>
 </dialog>
-<dialog class="modal fade bg-transparent" ref="totp" tabindex="-1" data-coreui-backdrop="static">
+<dialog class="modal fade bg-transparent" ref="totp" data-coreui-backdrop="static">
 	<div class="modal-dialog">
 		<form class="modal-content" @submit.prevent="TOTPSubmit">
 			<div class="modal-header">
@@ -268,7 +268,7 @@ $confirm
 		</form>
 	</div>
 </dialog>
-<dialog class="modal fade bg-transparent" ref="rc" tabindex="-1" data-coreui-backdrop="static">
+<dialog class="modal fade bg-transparent" ref="rc" data-coreui-backdrop="static">
 	<div class="modal-dialog">
 		<form class="modal-content" @submit.prevent="RecoveryCodesSubmit">
 			<div class="modal-header">

@@ -409,6 +409,7 @@ HTML;
 				<form @submit.prevent="RecoveryCodesCheck">
 					<input tabindex="1" type="text" id="rc_check" v-model="rc_check" autocomplete="off" style="font-family:monospace;width:16ch;min-width:14ch;margin-right:1em;" pattern="[23456789ABCDEFGHJKLMNPQRSTUVWXYZ\\s]+" required>
 					<input tabindex="1" type="submit" value="{$this->l10n['check']}" :disabled="loading">
+					<span style="margin-left:1em">{$this->l10n['check-info']}</span>
 				</form>
 			</td>
 		</tr>

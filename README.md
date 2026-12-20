@@ -23,6 +23,7 @@ Eleanor CMS is a content management system built with PHP and MySQL. One PHP fil
 
 - **Single-file extensions.** Eleanor CMS groups site features into units. A simple unit needs just one PHP file in `cms/units/` and no configuration entry. Classes, interfaces, traits and enums load automatically from their respective directories.
 - **Clean URLs without a central route table.** In `/account/sign-in`, the first segment selects the `account` unit. The unit decides how to handle the rest of the path, `sign-in`.
+- **One directory for static files.** [`static/`](static/README.md) holds stylesheets, scripts and images for the site, the admin panel and all units, along with uploaded files. Configure the web server to block direct access to `cms/` and disable PHP execution in `static/`. These rules stay the same as you add units.
 - **Asynchronous events.** When a user registers, the CMS records a `UserCreated` event and schedules the associated tasks. A background task can send a notification without making the visitor wait for delivery.
 - **Command-line installation and administration.** The installer runs in a browser or a terminal. Run `php cli.php dry-run` from `install/` to check the configuration and system requirements without making changes. Units can add their own commands. For example, run `php cli.php users help` from the root of an installed site to list the user management commands.
 

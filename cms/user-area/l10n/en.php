@@ -12,7 +12,7 @@ return[
 	'demo-text'=>'Demo text page',
 	'demo-json'=>'Demo JSON',
 
-	# Sign-in widget
+	# Account block
 	'admin-panel'=>'Admin panel',
 	'sign-out'=>'Sign out',
 	'username'=>'Username',

@@ -1,13 +1,30 @@
-[Русский язык](README.ru.md)
+# Public templates
 
-This directory contains templates for the public user area.
+[Русская версия](README.ru.md) · [Units](../units/README.md)
 
-The public user area contains only a few common system templates. The `maintenance.php` file is used when the site is closed for maintenance, and `error.php` is used to render error pages. Requested content pages are rendered by units, and each unit decides which templates to use and where to store them.
+To move a static page heading below the cover image, open `StaticPage.php`. If that requires a change to SQL, check where the unit started making layout decisions.
 
-Recommended layout:
+## Where to make changes
 
-* `index.php` — main page skeleton used by public user area templates.
-* `includes/` — reusable template fragments included by other templates.
-* `l10n/` — localization files used by common user area templates.
-* `Widget*.php` — widget templates for places where site owners may insert custom content, such as ads, banners, notices, or other dynamic blocks.
-* `unit_name/` — recommended location for templates used by a specific unit.
+| What you want to change | File or directory |
+|---|---|
+| Site layout, `<head>` and sidebar | `index.php` |
+| Home page | `main.php` |
+| Static page | `StaticPage.php` |
+| Account pages | `unit-account/object.php` |
+| Error pages | `error.php` |
+| Maintenance page | `maintenance.php` |
+| Shared template fragments | `includes/` |
+| Translations | `l10n/` |
+
+Give a new unit its own template directory.
+
+## Where the browser tab title comes from
+
+The unit passes the title, description and page content to `StaticPage.php`. The template displays the heading above the text and passes the title and description to `index()`. The layout uses those values in `<head>`.
+
+## Account block
+
+The account block is part of the site layout, just like the menu and footer. Guests see a sign-in form. Signed-in users see their account details and, when other accounts are available, an account switcher.
+
+The block lives in a separate file in `includes/` to keep the layout easy to read. If you move the form, check that the instructions on the sign-in page still point to the right place.

@@ -4,7 +4,7 @@ namespace CMS;
 
 use const Eleanor\CHARSET;
 
-/** Login widget is included from ../index.php, so:
+/** Account block is included from ../index.php, so:
  * @var array $l10n
  * @var string $nonce
  * Default:
@@ -64,10 +64,10 @@ else
 	require_once __DIR__.'/../hcaptcha.php';
 	?>
 	<div class="blocklogin"><div class="dbottom"><div class="dtop">
-		<div class="dcont" id="widget-sign-in"></div>
+		<div class="dcont" id="sign-in"></div>
 	</div></div></div>
-	<script src="static/user-area/widget-sign-in.js" nonce="<?=$nonce?>" defer data-account="<?=Uri::$base.Uri::Make([$account],'/sign-in')?>" data-container="#widget-sign-in" data-template="#widget-sign-in-tpl" data-hcaptcha="<?=$hcaptcha?>"></script>
-	<script id="widget-sign-in-tpl" type="text/x-template">
+	<script src="static/user-area/sign-in.js" nonce="<?=$nonce?>" defer data-account="<?=Uri::$base.Uri::Make([$account],'/sign-in')?>" data-container="#sign-in" data-template="#sign-in-tpl" data-hcaptcha="<?=$hcaptcha?>"></script>
+	<script id="sign-in-tpl" type="text/x-template">
 		<form @submit.prevent="Submit">
 			<div class="logintext">
 				<label for="sign-in-username"><?=$l10n['username']?></label>

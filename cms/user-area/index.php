@@ -137,8 +137,8 @@ if(isset($hreflang))
 		<aside id="leftcol">
 <?php
 
-# Login widget in the separate file to make code clear
-require __DIR__.'/includes/widget-user.php';
+# Account block in the separate file to make code clear
+require __DIR__ . '/includes/account.php';
 
 # Demo of fluent interface
 echo CMS::$T->BlockLight(title:'Light widget 1',content:'Light content 1')

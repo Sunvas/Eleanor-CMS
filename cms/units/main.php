@@ -1,17 +1,15 @@
-<?php
-# Eleanor CMS © 2025 --> https://eleanor-cms.com
+<?php # Eleanor CMS © 2025 · https://eleanor-cms.com
 namespace CMS;
 
 return new class extends Abstracts\AdminPanel implements Interfaces\UserArea {
 	readonly string
 		/** @var string $slug URL prefix of the unit */
-		$slug,
+		$slug='',# Mustn't be changed
 		/** @var string $name name of the unit */
 		$name;
 
 	function __construct()
 	{
-		$this->slug='';# Mustn't be changed
 		$this->name=basename(__FILE__,'.php');
 	}
 

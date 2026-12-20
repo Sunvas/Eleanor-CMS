@@ -1,16 +1,29 @@
-[Русский язык](README.ru.md)
+# Admin panel templates
 
-This directory contains admin panel templates.
+[Русская версия](README.ru.md) · [Units](../units/README.md) · [Public templates](../user-area/README.md)
 
-Template files are PHP files that prepare and render HTML markup for the admin panel. They may use CMS variables, localization files, shared includes, and context data passed by admin units.
+Where does the Delete button go? The template decides. May this user delete the page? The unit decides.
 
-Recommended layout:
+## Where to make changes
 
-- `index.php` — main admin panel layout.
-- `SignIn.php` — sign-in page template.
-- `error.php` — error page template.
-- `app.php` — wrapper template for Vue applications.
-- `includes/` — reusable template fragments.
-- `l10n/` — localization files used by common admin panel templates.
-- `sidebar/` — sidebar menu item templates.
-- `unit_name/` — templates used by a specific unit in the admin panel.
+| What you want to change | File or directory |
+|---|---|
+| Panel layout | `index.php` |
+| Sidebar menu | `sidebar/` |
+| Sign-in form | `SignIn.php` |
+| Error page | `error.php` |
+| List of static pages | `static/items.php` |
+| Form for creating and editing a page | `static/item.php` |
+| Vue application setup | `app.php` |
+| Shared template fragments | `includes/` |
+| Translations | `l10n/` |
+
+Group each unit’s templates in a separate directory. For example, `static/` keeps the page list and edit form together.
+
+## Who checks permission to delete a page?
+
+The page list template in `static/items.php` passes `$items` and `$can_delete` to Vue. The latter determines whether the user sees a Delete button next to each page.
+
+When the delete request arrives, the unit checks the user’s permissions again. Hiding a button cannot prevent deletion on its own.
+
+To change the button’s tooltip, edit the translation. The rule for deleting a page stays the same.

@@ -10,7 +10,7 @@ return[
 
 	# Sign-in form
 	'user-sign-in'=>'Signing in for user',
-	'use-widget'=>'To log in to your account, use the form on the left',
+	'sign-in-hint'=>'Use the form on the left to sign in to your account.',
 	'remember-me'=>'Remember me',
 	'totp'=>'One-time passcode',
 	'recovery_code'=>'Recovery code',

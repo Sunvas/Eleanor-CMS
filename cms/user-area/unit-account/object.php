@@ -56,7 +56,7 @@ return new class {
 			return CMS::$T->Heading($this->l10n['title'],menu:$menu)
 				->hcaptcha()
 				->Append(<<<HTML
-<script src="static/user-area/widget-sign-in.js" nonce="$nonce" defer data-account="{$links['sign-in']}" data-container="#sign-in" data-template="#sign-in-tpl" data-hcaptcha="$hcaptcha"></script>
+<script src="static/user-area/sign-in.js" nonce="$nonce" defer data-account="{$links['sign-in']}" data-container="#sign-in" data-template="#sign-in-tpl" data-hcaptcha="$hcaptcha"></script>
 <div id="sign-in"></div>
 <script id="sign-in-tpl" type="text/x-template">
 <form @submit.prevent="Submit">
@@ -119,7 +119,7 @@ HTML )
 		}
 
 		return CMS::$T->Heading($this->l10n['title'])
-			->Message($this->l10n['use-widget'],'info')
+			->Message($this->l10n['sign-in-hint'],'info')
 
 			->content->BaseBlock()
 			->content->index(

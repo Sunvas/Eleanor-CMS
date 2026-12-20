@@ -1,42 +1,48 @@
-[Русский язык](README.ru.md)
+# Units
 
-This directory contains CMS units — components that implement website functionality.
+[Русская версия](README.ru.md) · [Eleanor CMS](../../README.md)
 
-Each unit is represented by a PHP file named `unit_name.php`. This file must return an object. The standard CMS entry points are defined by interfaces.
-
-- `CMS\Interfaces\UserArea` — the unit is available from the public user area.
-- `CMS\Interfaces\AdminPanel` — the unit is available from the admin panel.
-- `CMS\Interfaces\Cron` — the unit can be executed as a background task.
-- `CMS\Interfaces\CLI` — the unit can be executed from the command line.
-
-A unit object may implement several standard interfaces at the same time. Projects may also define additional interfaces and entry points when custom execution contexts are needed.
+A unit implements a site feature. The same unit can serve a public section, add pages to the admin panel, run background tasks and provide commands for the terminal.
 
 ## Loading a unit
 
-To find a request handler, the CMS loads `unit_name.php` and checks whether the object implements `UserArea`. If it does not, or if `$slug` does not match the first path segment after any language prefix, the CMS moves on to the next unit.
+The file `unit_name.php` must return an object. The constructor can set the unit name and, where needed, `$slug`. Defer database queries, loading handlers, changing data and producing output until the CMS calls the relevant method.
 
-Keep the file small. Loading it should only create and return the unit object. The constructor may set the unit name and `$slug`. Defer database queries, loading handlers, changing data and producing output until the CMS calls the relevant method.
+To find a handler for a public page, the CMS goes through the unit files. If an object implements `UserArea` and its `$slug` matches the first path segment after any language prefix, the CMS calls `UserArea()`. Otherwise, the search continues.
 
-For example, [account.php](account.php) sets the unit name and `$slug` in its constructor. It loads [user-area.php](account/user-area.php) only when the CMS calls `UserArea()`.
+For example, on a request for `/account/sign-in`, `account.php` returns an object with `$slug` set to `account`. Only when the CMS calls `UserArea()` does the unit load `account/user-area.php` and pass the remaining path, `sign-in`, to the handler.
+
+> Test a new unit on a page handled by another unit. If the CMS opened its file on the way to the home page, how many database queries did it run?
+
+## Entry points
+
+| Interface | Purpose |
+|---|---|
+| `CMS\Interfaces\UserArea` | Public site |
+| `CMS\Interfaces\AdminPanel` | Admin panel |
+| `CMS\Interfaces\Cron` | Background tasks |
+| `CMS\Interfaces\CLI` | Command line |
+
+A unit object can implement several interfaces. You can also define your own interfaces and entry points for a project.
 
 ## Directory layout
 
-The optional `unit_name/` directory can hold handlers, configuration, templates and other files used by the unit.
-
-A `blog` unit might use the following layout.
+Start with one file. As the unit grows, you can move handlers, settings or templates into a subdirectory with the same name. A blog unit might look like this.
 
 ```text
 blog.php
 blog/
-	admin-panel.php
-	user-area.php
+    admin-panel.php
+    user-area.php
 ```
 
-On first access to `$CMS->blog`, the CMS loads `blog.php` and stores the returned object in the property. Subsequent reads of the property return the same object.
+On first access to `$CMS->blog`, the CMS loads `blog.php` and stores the returned object in the `blog` property. Subsequent reads during the same request return that same object.
 
-The recommended template directory depends on where the unit is used.
+Prepare response data in the unit handler. We recommend keeping templates in separate directories according to where they appear.
 
-- `cms/admin-panel/unit_name/` — templates for the admin panel.
-- `cms/user-area/unit_name/` — templates for the public user area.
+| Purpose | Directory |
+|---|---|
+| [Public templates](../user-area/README.md) | `cms/user-area/unit_name/` |
+| [Admin panel templates](../admin-panel/README.md) | `cms/admin-panel/unit_name/` |
 
-Static files used by a unit must be placed in the `static/unit_name/` directory.
+Place the unit’s static files in `static/unit_name/`.

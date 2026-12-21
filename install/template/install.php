@@ -441,8 +441,9 @@ HTML;
 	}
 
 	/** Step 7: installation is completed */
-	function Step7(string$sitedir,...$d):string
+	function Step7(...$d):string
 	{
+		$sitedir=\Eleanor\SITEDIR;
 		$content=<<<HTML
 <div class="wpbox wpbwhite">
 	<div class="wptop"><b>&nbsp;</b></div>

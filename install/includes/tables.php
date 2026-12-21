@@ -16,7 +16,7 @@ $tables[]='DROP TABLE IF EXISTS `a11n`';
 $tables['a11n']=<<<'SQL'
 CREATE TABLE `a11n` (
 	`id` smallint UNSIGNED NOT NULL AUTO_INCREMENT COMMENT '2 bytes mean ~180 authentications per day. See description for A11N_TRUNCATE_AFTER constant in cms/constants.php',
-	`bytes` binary(7) NOT NULL COMMENT 'Random session key part: 7 bytes provide about 2^56 variants.',
+	`bytes` binary(16) NOT NULL COMMENT 'Random session key part: 16 bytes provide about 2^128 variants.',
 	`generated` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT 'Date of last key generation. Should be regenerated weekly.',
 	`used` timestamp NULL DEFAULT NULL COMMENT 'Last usage by the user.',
 	`ip` varbinary(16) NOT NULL DEFAULT '' COMMENT 'Last IP used by the user.',
@@ -115,10 +115,7 @@ CREATE TABLE `static` (
 	`slug` varchar(100) DEFAULT NULL,
 	`title` varchar(100) NOT NULL DEFAULT '',
 	`description` varchar(250) NOT NULL DEFAULT '' COMMENT 'Meta description',
-	`content` mediumtext CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci COMMENT 'HTML parsed from content_source.',
-	`content_source` json DEFAULT NULL COMMENT 'Data saved from EditorJS.save()',
-	`content_state` enum('OK','OK_PARTIAL','STALE','PARSING') CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL DEFAULT 'OK' COMMENT 'Defines synchronization status between content_source and content.',
-	`content_parsing_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT 'Shows time of the last content parsing operation.',
+	`content` mediumtext CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT 'HTML contents',
 	`files` json DEFAULT NULL COMMENT 'Array of filenames referenced by the page content.',
 	`modified` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT 'Time when page was modified',
 	PRIMARY KEY (`id`),
@@ -130,7 +127,7 @@ SQL;
 CREATE TABLE `static_backup` (
 	`id` smallint UNSIGNED NOT NULL COMMENT 'ID of the page',
 	`created_at` timestamp NOT NULL COMMENT 'Rounded to the minute',
-	`content_source` json NOT NULL,
+	`content` mediumtext CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL,
 	`files` json DEFAULT NULL COMMENT 'Files attached to the page.',
 	PRIMARY KEY (`id`,`created_at`),
 	KEY `created_at` (`created_at`)
@@ -145,11 +142,8 @@ else
 	{
 		$slug.="`slug_$code` varchar(100) NULL,";
 		$title.="`title_$code` varchar(100) NOT NULL DEFAULT '',";
-		$description.="`description_$code` varchar(250) NOT NULL DEFAULT '' COMMENT 'Meta description',";
-		$content.="`content_$code` mediumtext NULL COMMENT 'HTML parsed from content_source_$code.',
-`content_source_$code` json NULL COMMENT 'Data saved from EditorJS.save()',
-`content_state_$code` enum('OK','OK_PARTIAL','STALE','PARSING') CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL DEFAULT 'OK' COMMENT 'Defines synchronization status between content_source and content.',
-`content_parsing_at_$code` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT 'Shows time of the last content parsing operation.',";
+		$description.="`description_$code` varchar(250) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL DEFAULT '' COMMENT 'Meta description',";
+		$content.="`content_$code` mediumtext CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL COMMENT 'HTML contents',";
 		$files.="`files_$code` json DEFAULT NULL COMMENT 'Array of filenames referenced by the page content.',";
 		$modified.="`modified_$code` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT 'Time when the page was modified',";
 	}
@@ -171,7 +165,7 @@ CREATE TABLE `static_backup` (
 	`id` smallint UNSIGNED NOT NULL COMMENT 'ID of the page',
 	`l10n` enum($set) DEFAULT '$l10n',
 	`created_at` timestamp NOT NULL COMMENT 'Rounded to the minute',
-	`content_source` json NOT NULL,
+	`content` mediumtext NOT NULL,
 	`files` json DEFAULT NULL COMMENT 'Array of filenames referenced by the page content.',
 	PRIMARY KEY (`id`,`l10n`,`created_at`),
 	KEY `created_at` (`created_at`)
@@ -289,21 +283,13 @@ FOR EACH ROW
 BEGIN
 	DECLARE `need_backup` tinyint DEFAULT 1;
 
-	IF NOT (NEW.`content_source` <=> OLD.`content_source` OR OLD.`content_source` IS NULL) THEN
-		-- Modification of content marks content as stale
-		SET NEW.`content_state`='STALE';
-
+	IF NOT (NEW.`content` <=> OLD.`content`) THEN
 		-- Backup is created no more than once per hour
 		SELECT IF(`created_at` < NOW() - INTERVAL 1 HOUR,1,0) INTO `need_backup` FROM `static_backup` WHERE `id`=NEW.`id` ORDER BY `created_at` DESC LIMIT 1;
 
 		IF (`need_backup`=1) THEN
-			INSERT INTO `static_backup` (`id`,`created_at`,`content_source`,`files`) VALUES (OLD.`id`, DATE_FORMAT(NOW(), '%Y-%m-%d %H:%i:00'), OLD.`content_source`, OLD.`files`);
+			INSERT INTO `static_backup` (`id`,`created_at`,`content`,`files`) VALUES (OLD.`id`, DATE_FORMAT(NOW(), '%Y-%m-%d %H:%i:00'), OLD.`content`, OLD.`files`);
 		END IF;
-	END IF;
-
-	-- Update parsing timestamp for PARSING and OK states
-	IF (NEW.`content_state` <> OLD.`content_state` AND NEW.`content_state` IN ('PARSING','OK')) THEN
-		SET NEW.`content_parsing_at`=NOW();
 	END IF;
 END;
 SQL;
@@ -314,24 +300,16 @@ else
 
 	foreach($l10ns as $code)
 		$trigger.=<<<SQL
-	IF NOT (NEW.`content_source_$code` <=> OLD.`content_source_$code` OR OLD.`content_source_$code` IS NULL) THEN
-		-- Modification of content marks content as stale
-		SET NEW.`content_state_$code`='STALE';
+	IF NOT (NEW.`content_$code` <=> OLD.`content_$code` OR OLD.`content_$code` IS NULL) THEN
 		SET `need_backup`=1;
 
 		-- Backup is created no more than once per hour
 		SELECT IF(`created_at` < NOW() - INTERVAL 1 HOUR,1,0) INTO `need_backup` FROM `static_backup` WHERE `id`=NEW.`id` AND `l10n`='$code' ORDER BY `created_at` DESC LIMIT 1;
 
 		IF (`need_backup`=1) THEN
-			INSERT INTO `static_backup` (`id`,`l10n`,`created_at`,`content_source`,`files`) VALUES (OLD.`id`, '$code', DATE_FORMAT(NOW(), '%Y-%m-%d %H:%i:00'), OLD.`content_source_$code`, COALESCE(OLD.`files_$code`,'[]'));
+			INSERT INTO `static_backup` (`id`,`l10n`,`created_at`,`content`,`files`) VALUES (OLD.`id`, '$code', DATE_FORMAT(NOW(), '%Y-%m-%d %H:%i:00'), OLD.`content_$code`, COALESCE(OLD.`files_$code`,'[]'));
 		END IF;
 	END IF;
-
-	-- Update parsing timestamp for PARSING and OK states
-	IF (NEW.`content_state_$code` <> OLD.`content_state_$code` AND NEW.`content_state_$code` IN ('PARSING','OK')) THEN
-		SET NEW.`content_parsing_at_$code`=NOW();
-	END IF;
-
 
 SQL;
 

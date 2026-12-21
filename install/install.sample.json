@@ -8,7 +8,7 @@
   },
   "admin": {
     "username": "admin",
-    "password": "password"
+    "password": null
   },
   "site": {
     "dir": "/",

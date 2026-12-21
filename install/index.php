@@ -75,10 +75,11 @@ function Step3(array$errors=[]):string
 			else
 				$next=false;
 
-		# PHP 8.6: migrate to pipe operator
 		$_SESSION['multilang']=isset($_POST['multilang']);
 		$_SESSION['l10ns']=\is_array($_POST['l10ns'] ?? 0) && $_SESSION['multilang']
-			? \array_unique(\array_intersect(\array_diff($_POST['l10ns'],[$_SESSION['l10n']]),SUPPORTED_L10NS))
+			? \array_diff($_POST['l10ns'],[$_SESSION['l10n']])
+				|> \array_intersect(?,SUPPORTED_L10NS)
+				|> \array_unique(?)
 			: null;
 
 		if($_SESSION['password']!==$_SESSION['password2'])
@@ -167,8 +168,7 @@ function Step4():string
 			$queries[$table]=$err;
 	}
 
-	# PHP 8.6: migrate to pipe operator
-	$ok=!\array_any($queries,fn($item)=>\is_string($item));
+	$ok=!\array_any($queries,\is_string(?));
 	$_SESSION['step4']=$ok;
 
 	return $T('Step4',$queries,$ok);
@@ -224,8 +224,7 @@ function Step5():string
 			$queries[$key]=$err;
 	}
 
-	# PHP 8.6: migrate to pipe operator
-	$ok=!\array_any($queries,fn($item)=>\is_string($item));
+	$ok=!\array_any($queries,\is_string(?));
 
 	if($ok)
 	{
@@ -268,8 +267,7 @@ function Step6():string
 	L10n::$code=$_SESSION['l10n'];
 	$_SESSION['step']=6;
 
-	$sitedir=\strrchr(SITEDIR,'/',true).'/';
-	$files=[];
+	$errors=[];
 	$mono=$_SESSION['l10ns']===null;
 	$stack=[$_SESSION['l10n'],...($_SESSION['l10ns'] ?? [])];
 	$items=[
@@ -277,31 +275,40 @@ function Step6():string
 		fn()=>[PutDbConfig(...),PutDbConfig($_SESSION['db'],$_SESSION['host'],$_SESSION['user'],$_SESSION['pass'])],
 
 		# robots.txt
-		fn()=>[PutRobotsTxt(...),PutRobotsTxt($sitedir)],
+		fn()=>[PutRobotsTxt(...),PutRobotsTxt(SITEDIR)],
 
 		# Constants
 		fn()=>[PutConstants(...),PutConstants($_SESSION['l10n'],$_SESSION['l10ns'])],
-
-		# System config
-		fn()=>[PutSystemConfig(...),PutSystemConfig($_SESSION['hcaptcha'],$_SESSION['hsecret'])],
 
 		# Main page config
 		fn()=>[PutSiteConfig(...),PutSiteConfig(
 			$mono ? $_SESSION['title'] : \array_fill_keys($stack,$_SESSION['title']),
 			$mono ? $_SESSION['description'] : \array_fill_keys($stack,$_SESSION['description'])
 		)],
+
+		# System config
+		fn()=>[PutSystemConfig(...),PutSystemConfig($_SESSION['hcaptcha'],$_SESSION['hsecret'])],
 	];
+
+	$last=\array_last($items);
+	$invalidate=\function_exists('opcache_invalidate');
 
 	foreach($items as $item)
 	{
+		# Write the system configuration only if all previous writes succeeded
+		if($item===$last and \in_array(true,$errors,true))
+			break;
+
 		[$F,$ok]=$item();
 
 		$file=ModifiedFile::Get($F);
-		$files[$file]=!$ok;
+		$errors[$file]=!$ok;
+
+		if($ok and $invalidate and \str_ends_with($file,'.php'))
+			\opcache_invalidate(BASE.$file,true);
 	}
 
-	# PHP 8.6: migrate to pipe operator
-	$ok=\array_all($files,fn($item)=>!$item);
+	$ok=!\in_array(true,$errors,true);
 
 	if($ok)
 	{
@@ -313,7 +320,7 @@ function Step6():string
 		# Lock the installer to prevent another installation
 		$ok=LockInstaller();
 		$file=ModifiedFile::Get(LockInstaller(...));
-		$files[$file]=!$ok;
+		$errors[$file]=!$ok;
 
 		# Clear sensitive session values
 		if($ok)
@@ -323,7 +330,7 @@ function Step6():string
 
 	$_SESSION['step6']=$ok;
 
-	return $T('Step6',$files,$ok);
+	return $T('Step6',$errors,$ok);
 }
 
 /** Step 7: installation is completed */
@@ -333,9 +340,7 @@ function Step7():string
 	L10n::$code=$_SESSION['l10n'];
 	$_SESSION['step']=7;
 
-	$sitedir=\strrchr(SITEDIR,'/',true).'/';
-
-	return $T('Step7',$sitedir);
+	return $T('Step7');
 }
 
 \session_start([

@@ -2,8 +2,8 @@
 # Eleanor CMS © 2025 --> https://eleanor-cms.com
 namespace CMS;
 
-use Eleanor\Library,
-	Eleanor\Classes\Cache;
+use Eleanor\Library;
+use Eleanor\Classes\{Cache,Files};
 
 const
 	JSON = \JSON_UNESCAPED_SLASHES | \JSON_UNESCAPED_UNICODE,
@@ -97,7 +97,7 @@ return[
 	'port'=>$port,
 ];
 PHP;
-	return \file_put_contents(BASE.'cms/config/db.php',$config_db,\LOCK_EX)!==false;
+	return \file_put_contents(BASE.'cms/config/db.php',$config_db,\LOCK_EX)===\strlen($config_db);
 }
 
 /** Write the robots.txt file */
@@ -111,7 +111,7 @@ User-agent: *
 Sitemap: $protocol$domain{$sitedir}sitemap.xml
 TEXT;
 
-	return \file_put_contents(BASE.'robots.txt',$config_robots,\LOCK_EX)!==false;
+	return \file_put_contents(BASE.'robots.txt',$config_robots,\LOCK_EX)===\strlen($config_robots);
 }
 
 /** Update the system constants file */
@@ -120,11 +120,14 @@ function PutConstants(string$l10n,?array$l10ns):bool
 {
 	$l10ns2=\is_array($l10ns) ? \join(',',\array_map(fn($item)=>\var_export($item,true),$l10ns)) : '';
 
-	$config=\file_get_contents(BASE.'cms/constants.php');
-	$config=\preg_replace('#L10N=[^,]+#',"L10N='$l10n'",$config);
-	$config=\preg_replace('#L10NS=[^;]+#',$l10ns===null ? 'L10NS=null' : "L10NS=[$l10ns2]",$config);
+	$L10N="L10N='$l10n'";
+	$L10NS=$l10ns===null ? 'L10NS=null' : "L10NS=[$l10ns2]";
 
-	return \file_put_contents(BASE.'cms/constants.php',$config,\LOCK_EX)!==false;
+	$config=\file_get_contents(BASE.'cms/constants.php');
+	$config=\preg_replace('#L10N=[^,]+#',$L10N,$config);
+	$config=\preg_replace('#L10NS=[^;]+#',$L10NS,$config);
+
+	return \str_contains($config,$L10N) && \str_contains($config,$L10NS) && file_put_contents(BASE.'cms/constants.php',$config,\LOCK_EX)===\strlen($config);
 }
 
 /** Write the system configuration file */
@@ -137,7 +140,12 @@ function PutSystemConfig(string$sitekey,string$secret):bool
 		'hcaptcha'=>$sitekey,
 		'hcaptcha_secret'=>$secret,
 	],JSON);
-	return \file_put_contents(BASE.'cms/config/system.json',$system,\LOCK_EX)!==false;
+
+	try{
+		return Files::AtomicWrite(BASE.'cms/config/system.json',$system);
+	}catch(\StreamException){
+		return false;
+	}
 }
 
 /** Write the site configuration file */
@@ -145,7 +153,12 @@ function PutSystemConfig(string$sitekey,string$secret):bool
 function PutSiteConfig(array|string$title,array|string$description):bool
 {
 	$json=\json_encode(\compact('title','description'),JSON);
-	return \file_put_contents(BASE.'cms/config/site.json',$json,\LOCK_EX)!==false;
+
+	try{
+		return Files::AtomicWrite(BASE.'cms/config/site.json',$json);
+	}catch(\StreamException){
+		return false;
+	}
 }
 
 /** Write initial cache data */

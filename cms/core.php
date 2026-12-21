@@ -518,7 +518,7 @@ function A11N():void
 	if(CMS::$a11n!==null)
 		return;
 
-	$bytes=\random_bytes(7);
+	$bytes=\random_bytes(16);
 	$id=CMS::$Db->Insert('a11n',\compact('bytes'));
 
 	# If the session ID counter approaches the column limit, clear the session table.
@@ -644,11 +644,11 @@ function JSON(?array$json,...$a):never
 
 	$a11n=\is_string($_COOKIE[A11N_COOKIE] ?? 0) ? $_COOKIE[A11N_COOKIE] : '';
 
-	# The session key consists of 7 random bytes and a sequence number in hex format
-	if(!\ctype_xdigit($a11n) or !isset($a11n[14]) or isset($a11n[19]))
+	# The session key consists of 16 random bytes and a sequence number in hex format
+	if(!\ctype_xdigit($a11n) or !isset($a11n[32]) or isset($a11n[36]))
 		return;
 
-	[$bytes,$id]=\str_split($a11n,14);
+	[$bytes,$id]=\str_split($a11n,32);
 	$days=CMS::$json ? 8 : 7; # Delay A11N key regeneration for AJAX requests
 
 	$R=CMS::$Db->Query(<<<SQL
@@ -668,7 +668,7 @@ SQL );
 	if($sess['regen'])
 	{
 		$upd['generated']=fn()=>'NOW()';
-		$upd['bytes']=\random_bytes(7);
+		$upd['bytes']=\random_bytes(16);
 
 		SetCookie(A11N_COOKIE,\bin2hex($upd['bytes']).$id);
 	}

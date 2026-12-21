@@ -59,13 +59,13 @@ $data=[
 		'slug'=>'демо-страница',
 		'title'=>'Демо статической страницы',
 		'description'=>'Описание статической страницы',
-		'content_source'=>'{"time": 0, "blocks": [{"id": "uYNwSXLDfa", "data": {"text": "Содержимое статической страницы. Его можно редактировать в панели администратора."}, "type": "paragraph"}], "version": "2.31.6"}',
+		'content'=>'<p>Содержимое статической страницы. Его можно редактировать в панели администратора</p>',
 	],
 	'en'=>[
 		'slug'=>'demo-static',
 		'title'=>'Demo static page',
 		'description'=>'Meta description of static page',
-		'content_source'=>'{"time": 0, "blocks": [{"id": "1zMHBVUVsb", "data": {"text": "Content of the static page. It can be edited in the admin panel."}, "type": "paragraph"}], "version": "2.31.6"}',
+		'content'=>'<p>Content of the static page. It can be edited in the admin panel</p>',
 	]
 ];
 $values=['status'=>'ACTIVE'];

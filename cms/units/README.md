@@ -25,6 +25,14 @@ For example, on a request for `/account/sign-in`, `account.php` returns an objec
 
 A unit object can implement several interfaces. You can also define your own interfaces and entry points for a project.
 
+## Which account is submitting the form?
+
+Users can work under different accounts in separate tabs. If it matters which account performs an action, record the current user ID when the form opens and submit it with the form. This applies even if the user signed in to a second account later.
+
+Before saving, compare that ID with `CMS::$A->current`. If the ID is missing or the values differ, stop the action, preserve the form contents and ask the user to select an account again. Use the current user identified by the CMS to check permissions and determine authorship.
+
+> If someone signs out in another tab, does that change who wrote the comment?
+
 ## Directory layout
 
 Start with one file. As the unit grows, you can move handlers, settings or templates into a subdirectory with the same name. A blog unit might look like this.

@@ -204,8 +204,7 @@ function Install(array$argv,bool$dry_run=false):never
 		$cm['username']??=\ini_get('mysqli.default_user') ?: null;
 		$cm['password']??=\ini_get('mysqli.default_pw') ?: null;
 
-		# PHP 8.6: migrate to pipe operator
-		if(!\array_all([$cm['host'] ?? 0,$cm['username'] ?? 0,$cm['database'] ?? 0],fn($s)=>\is_string($s)))
+		if(!\array_all([$cm['host'] ?? 0,$cm['username'] ?? 0,$cm['database'] ?? 0],\is_string(?)))
 			$errors[]='MYSQL_STRINGS';
 
 		if(\is_string($cm['port'] ?? 0))
@@ -460,17 +459,27 @@ function Install(array$argv,bool$dry_run=false):never
 			# Constants
 			fn()=>[PutConstants(...),PutConstants($cs['l10n'],$l10ns)],
 
-			# System config
-			fn()=>[PutSystemConfig(...),PutSystemConfig($config['hcaptcha']['sitekey'],$config['hcaptcha']['secret'])],
-
 			# Main page config
 			fn()=>[PutSiteConfig(...),PutSiteConfig($cs['title'],$cs['description'])],
+
+			# System config
+			fn()=>[PutSystemConfig(...),PutSystemConfig($config['hcaptcha']['sitekey'],$config['hcaptcha']['secret'])],
 		];
+
+		$last=\array_last($items);
+		$invalidate=\function_exists('opcache_invalidate');
 
 		foreach($items as $item)
 		{
+			# Write the system configuration only if all previous writes succeeded
+			if($item===$last and !empty($errors['FILES']))
+				break;
+
 			[$F,$ok]=$item();
 			$file=ModifiedFile::Get($F);
+
+			if($ok and $invalidate and \str_ends_with($file,'.php'))
+				\opcache_invalidate(BASE.$file,true);
 
 			if($ok)
 				$cli->Concat('[  ')->green('OK')->reset('  ] '.$file)->reset(\PHP_EOL)->Write();

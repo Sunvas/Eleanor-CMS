@@ -90,7 +90,7 @@ The `admin` section defines the initial site administrator:
 
 The `site` section defines the site title, description, primary language, and localization mode:
 
-- `dir` — URL path of the site relative to the domain root;
+- `url` — URL of the site with trailing slash;
 - `title` — site title;
 - `description` — site description;
 - `l10n` — primary language code written to the `L10N` constant;
@@ -105,7 +105,7 @@ Set `l10ns` to `null`:
 ```json
 {
   "site": {
-    "dir": "/",
+    "url": "https://example.com/",
     "title": "Site title",
     "description": "Site description",
     "l10n": "en",
@@ -128,7 +128,7 @@ Set `l10ns` to an empty array:
 ```json
 {
   "site": {
-    "dir": "/",
+    "url": "https://example.com/",
     "title": {
       "en": "Site title"
     },
@@ -156,7 +156,7 @@ Set `l10ns` to an array containing the additional language codes:
 ```json
 {
   "site": {
-    "dir": "/",
+    "url": "https://example.com/",
     "title": {
       "ru": "Название сайта",
       "en": "Site title"

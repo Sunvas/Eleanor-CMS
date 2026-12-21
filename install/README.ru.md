@@ -91,7 +91,7 @@ php cli.php help
 
 Секция `site` задаёт название, описание, основной язык и режим локализации сайта:
 
-- `dir` — URL-путь сайта относительно корня домена;
+- `url` — URL корня сайта с завершающим слешем;
 - `title` — название сайта;
 - `description` — описание сайта;
 - `l10n` — код основного языка, записываемый в константу `L10N`;
@@ -106,7 +106,7 @@ php cli.php help
 ```json
 {
   "site": {
-    "dir": "/",
+    "url": "https://example.com/",
     "title": "Название сайта",
     "description": "Описание сайта",
     "l10n": "ru",
@@ -129,7 +129,7 @@ php cli.php help
 ```json
 {
   "site": {
-    "dir": "/",
+    "url": "https://example.com/",
     "title": {
       "ru": "Название сайта"
     },
@@ -157,7 +157,7 @@ php cli.php help
 ```json
 {
   "site": {
-    "dir": "/",
+    "url": "https://example.com/",
     "title": {
       "ru": "Название сайта",
       "en": "Site title"

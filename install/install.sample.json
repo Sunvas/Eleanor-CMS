@@ -11,7 +11,7 @@
     "password": null
   },
   "site": {
-    "dir": "/",
+    "url": "https://example.com/",
     "title": "",
     "description": "",
     "l10n": "ru",

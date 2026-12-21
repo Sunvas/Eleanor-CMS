@@ -102,13 +102,11 @@ PHP;
 
 /** Write the robots.txt file */
 #[ModifiedFile('robots.txt')]
-function PutRobotsTxt(string$sitedir):bool
+function PutRobotsTxt(string$url):bool
 {
-	$protocol=\Eleanor\PROTOCOL;
-	$domain=\Eleanor\DOMAIN;
 	$config_robots=<<<TEXT
 User-agent: *
-Sitemap: $protocol$domain{$sitedir}sitemap.xml
+Sitemap: {$url}sitemap.xml
 TEXT;
 
 	return \file_put_contents(BASE.'robots.txt',$config_robots,\LOCK_EX)===\strlen($config_robots);

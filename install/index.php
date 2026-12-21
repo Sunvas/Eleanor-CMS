@@ -75,9 +75,11 @@ function Step3(array$errors=[]):string
 			else
 				$next=false;
 
+		$l10ns=$_POST['l10ns'] ?? [];
+
 		$_SESSION['multilang']=isset($_POST['multilang']);
-		$_SESSION['l10ns']=\is_array($_POST['l10ns'] ?? 0) && $_SESSION['multilang']
-			? \array_diff($_POST['l10ns'],[$_SESSION['l10n']])
+		$_SESSION['l10ns']=\is_array($l10ns) && $_SESSION['multilang']
+			? \array_diff($l10ns,[$_SESSION['l10n']])
 				|> \array_intersect(?,SUPPORTED_L10NS)
 				|> \array_unique(?)
 			: null;
@@ -267,15 +269,17 @@ function Step6():string
 	L10n::$code=$_SESSION['l10n'];
 	$_SESSION['step']=6;
 
-	$errors=[];
+	$url=\dirname(\Eleanor\PROTOCOL.\Eleanor\DOMAIN.SITEDIR).'/';
 	$mono=$_SESSION['l10ns']===null;
 	$stack=[$_SESSION['l10n'],...($_SESSION['l10ns'] ?? [])];
+	$errors=[];
+
 	$items=[
 		# Database connection configuration
 		fn()=>[PutDbConfig(...),PutDbConfig($_SESSION['db'],$_SESSION['host'],$_SESSION['user'],$_SESSION['pass'])],
 
 		# robots.txt
-		fn()=>[PutRobotsTxt(...),PutRobotsTxt(SITEDIR)],
+		fn()=>[PutRobotsTxt(...),PutRobotsTxt($url)],
 
 		# Constants
 		fn()=>[PutConstants(...),PutConstants($_SESSION['l10n'],$_SESSION['l10ns'])],
@@ -356,7 +360,7 @@ function Step7():string
 if(isset($_SESSION['step']) and $_SESSION['step']===7 and !\is_file(LOCK))
 	$_SESSION=[];
 
-$T=new Template(__DIR__.'/template/install.php');
+\Eleanor\Assign::Bind($T,fn()=>new Template(__DIR__.'/template/install.php'));
 $_SESSION['step']??=1;
 
 $out=match($_SESSION['step']){

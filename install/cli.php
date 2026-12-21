@@ -154,7 +154,7 @@ function Install(array$argv,bool$dry_run=false):never
 	$unknown=\array_diff(\array_keys($options),[
 		'mysql-host','mysql-port','mysql-username','mysql-password','mysql-database',
 		'admin-username','admin-password',
-		'site-dir','site-title','site-description','site-l10n','site-l10ns',
+		'site-url','site-title','site-description','site-l10n','site-l10ns',
 		'hcaptcha-sitekey','hcaptcha-secret'
 	]);
 
@@ -257,8 +257,12 @@ function Install(array$argv,bool$dry_run=false):never
 	elseif(!\array_all(['title','description'],fn($field)=>\is_string($cs[$field] ?? 0)))
 		$errors[]='SITE_META';
 
-	if(!\is_string($cs['dir'] ?? 0))
-		$errors[]='SITE_DIR';
+	$Url=\is_string($cs['url'] ?? 0) ? \Uri\WhatWg\Url::parse($cs['url'],errors:$issues) : null;
+
+	if(!$Url or $issues or !\in_array($Url->getScheme(),['http','https'],true) or $Url->getQuery()!==null or $Url->getFragment()!==null)
+		$errors[]='SITE_URL';
+	else
+		$cs['url']=\rtrim($Url->toAsciiString(),'/').'/';
 
 	# hCaptcha
 	$config['hcaptcha']??=[];
@@ -341,8 +345,8 @@ function Install(array$argv,bool$dry_run=false):never
 		if(\in_array('ADMIN_PASSWORD',$errors))
 			$cli->RED($err)->reset(" Administrator password must contain at least 10 characters.\n");
 
-		if(\in_array('SITE_DIR',$errors))
-			$cli->RED($err)->reset(" Site directory is omitted.\n");
+		if(\in_array('SITE_URL',$errors))
+			$cli->RED($err)->reset(" Site URL is missing or invalid.\n");
 
 		if(\in_array('SITE_L10N',$errors))
 			$cli->RED($err)->reset(" Site localization (l10n) is omitted.\n");
@@ -454,7 +458,7 @@ function Install(array$argv,bool$dry_run=false):never
 			fn()=>[PutDbConfig(...),PutDbConfig($cm['database'],$cm['host'],$cm['username'],$cm['password'],$cm['port'])],
 
 			# robots.txt
-			fn()=>[PutRobotsTxt(...),PutRobotsTxt($cs['dir'])],
+			fn()=>[PutRobotsTxt(...),PutRobotsTxt($cs['url'])],
 
 			# Constants
 			fn()=>[PutConstants(...),PutConstants($cs['l10n'],$l10ns)],

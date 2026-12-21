@@ -443,7 +443,6 @@ HTML;
 	/** Step 7: installation is completed */
 	function Step7(...$d):string
 	{
-		$sitedir=\Eleanor\SITEDIR;
 		$content=<<<HTML
 <div class="wpbox wpbwhite">
 	<div class="wptop"><b>&nbsp;</b></div>
@@ -454,8 +453,8 @@ HTML;
 			</div>
 			<div class="information">{$this->l10n['finish_text']}</div>
 			<div class="submitline">
-				<p><a href="$sitedir">{$this->l10n['user-area']}</a></p>
-				<p><a href="{$sitedir}admin.php">{$this->l10n['admin-panel']}</a></p>
+				<p><a href="../">{$this->l10n['user-area']}</a></p>
+				<p><a href="../admin.php">{$this->l10n['admin-panel']}</a></p>
 			</div>
 		</div>
 	</div>
